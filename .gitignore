@@ -1,0 +1,29 @@
+# Environment & Kredensial (PENTING: jangan di-push!)
+.env
+backend/.env
+*.env
+
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Flutter / Mobile
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/ios/Pods/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+
+# Sistem Operasi & Editor
+.DS_Store
+.vscode/
+.idea/
+# ML Models (generate via POST /api/v1/ml/train)
+*.joblib
