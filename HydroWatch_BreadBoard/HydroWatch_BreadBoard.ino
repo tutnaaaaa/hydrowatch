@@ -8,10 +8,12 @@
 // =====================================================================
 // 1. PENGATURAN WI-FI & ENDPOINT SERVER (ISI KEMBALI SESUAI PUNYAMU)
 // =====================================================================
-const char* WIFI_SSID     = "";
-const char* WIFI_PASSWORD = "";
-const char* SERVER_URL    = "http://192.168.x.x:8000/api/v1/telemetry";
- ;
+const char* WIFI_SSID     = "";       // pastikan sama dengan Wi-Fi laptop
+const char* WIFI_PASSWORD = "";  // password Wi-Fi tersebut
+const char* SERVER_URL    = "http://192.168.x.x:8000/api/v1/readings"; // ganti 192.168.x.x dengan IPv4 laptop
+
+const char* DEVICE_CODE   = "XXX";
+const char* API_KEY       = "XXX";
 // =====================================================================
 
 #define ONE_WIRE_BUS 4  // Pin D4 (GPIO 4) untuk sensor suhu DS18B20
@@ -26,11 +28,11 @@ DallasTemperature sensors(&oneWire);
 const float V_686         = 2.5423; // Tegangan terukur di buffer pH 6.86 (A0)
 const float V_401         = 3.0483; // Tegangan terukur di buffer pH 4.01 (A0)
 const float V_TURB_JERNIH = 3.220;  // Tegangan jernih 0 NTU (A1)
-const float K_VALUE_TDS   = 8.33;   // Faktor kalibrasi probe TDS pada air Aqua (A2)
+const float K_VALUE_TDS   = 1.0;   // Faktor kalibrasi probe TDS pada air Aqua (A2)
 // =====================================================================
 
 unsigned long waktuKirimSebelumnya = 0;
-const unsigned long INTERVAL_KIRIM = 5000UL; // Kirim data setiap 5 detik
+const unsigned long INTERVAL_KIRIM = 300000UL; // Kirim data setiap 5 detik
 int hitunganJam = 0;
 
 void hubungkanWiFi() {
@@ -159,12 +161,12 @@ void bacaDanKirimData() {
 
   // 2. Susun JSON Payload
   String jsonPayload = "{";
-  jsonPayload += "\"device_id\":\"hydrowatch-01\",";
+  jsonPayload += "\"devices_code\":\"" + String(DEVICE_CODE) + "\",";
+  jsonPayload += "\"api_key\":\"" + String(API_KEY) + "\",";
   jsonPayload += "\"temperature\":" + String(suhuValid ? suhuC : 0.0, 2) + ",";
+  jsonPayload += "\"tds\":" + String(nilaiTDS, 2) + ",";
   jsonPayload += "\"ph\":" + String(nilaiPH, 2) + ",";
-  jsonPayload += "\"turbidity_ntu\":" + String(nilaiNTU, 1) + ",";
-  jsonPayload += "\"tds_ppm\":" + String(nilaiTDS, 1) + ",";
-  jsonPayload += "\"status\":\"" + statusEdge + "\"";
+  jsonPayload += "\"turbidity\":" + String(nilaiNTU, 2);
   jsonPayload += "}";
 
   Serial.print("\n[Log ke-");
