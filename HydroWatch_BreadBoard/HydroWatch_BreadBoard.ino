@@ -8,9 +8,9 @@
 // =====================================================================
 // 1. PENGATURAN WI-FI & ENDPOINT SERVER (ISI KEMBALI SESUAI PUNYAMU)
 // =====================================================================
-const char* WIFI_SSID     = "Asep";
-const char* WIFI_PASSWORD = "1sampai10";
-const char* SERVER_URL    = "http://192.168.1.12:8000/api/v1/telemetry";
+const char* WIFI_SSID     = "";
+const char* WIFI_PASSWORD = "";
+const char* SERVER_URL    = "http://192.168.x.x:8000/api/v1/telemetry";
  ;
 // =====================================================================
 
@@ -84,14 +84,14 @@ int16_t bacaAdcStabil(uint8_t channel) {
 }
 
 float hitungNTU(float voltTurb) {
-  if (voltTurb >= V_TURB_JERNIH) return 0.0;
+  const float V_JERNIH = 3.783; // Rata-rata air bersih
+  const float V_KERUH  = 0.084; // Rata-rata air kotor
 
-  float vNorm = (voltTurb / V_TURB_JERNIH) * 4.20;
-  if (vNorm < 2.56) vNorm = 2.56;
+  if (voltTurb >= V_JERNIH) return 0.0;
+  if (voltTurb <= V_KERUH)  return 1000.0;
 
-  float ntu = -1120.4 * (vNorm * vNorm) + 5742.3 * vNorm - 4352.9;
-  if (ntu < 0.0) ntu = 0.0;
-  if (ntu > 3000.0) ntu = 3000.0;
+  // Pemetaan linear dari 0 NTU (V_JERNIH) ke 1000 NTU (V_KERUH)
+  float ntu = (V_JERNIH - voltTurb) * (1000.0 / (V_JERNIH - V_KERUH));
   return ntu;
 }
 
